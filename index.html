@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>損益兩平計算機｜哇喜行銷</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap');
+
+  :root{
+    --blue:#c4dbe3;        /* 主色 淺藍 */
+    --blue-deep:#a1afbd;   /* 輔色 */
+    --yellow:#ffe75f;      /* 重點色 黃 */
+    --ink:#3e3f3f;         /* 深色 */
+    --gray:#6e7374;        /* 輔色 */
+    --mist:#f0f0f0;        /* 輔色 淺灰 */
+    --white:#ffffff;
+    --blue-soft:#e3eef2;
+    --blue-tint:#f1f6f8;
+    --profit:#3e8e6f;
+    --profit-soft:#dcefe6;
+    --loss:#c96a4f;
+    --loss-soft:#f6e2da;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Noto Sans TC',sans-serif;
+    background:var(--blue-tint);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,52px)}
+
+  /* TOPBAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px;flex-wrap:wrap;gap:16px}
+  .topbar img{height:46px;width:auto;display:block}
+  .topbar .badge{
+    font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gray);background:var(--white);
+    border:1.5px solid var(--blue);padding:7px 14px;border-radius:40px;
+  }
+
+  /* HERO */
+  .hero{margin-bottom:38px}
+  .eyebrow{
+    font-family:'Outfit',sans-serif;font-weight:600;letter-spacing:.3em;
+    text-transform:uppercase;font-size:12px;color:var(--gray);margin-bottom:16px;
+  }
+  .hero h1{
+    font-family:'Noto Serif TC',serif;font-weight:900;
+    font-size:clamp(34px,5.5vw,60px);line-height:1.18;letter-spacing:.01em;margin-bottom:20px;
+  }
+  .hero h1 .hl{background:linear-gradient(transparent 62%,var(--yellow) 62%);padding:0 4px}
+  .hero p{font-family:'Noto Sans TC';font-size:clamp(15px,1.7vw,18px);color:var(--gray);max-width:640px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr;gap:24px}}
+
+  /* CARD */
+  .card{background:var(--white);border:1.5px solid var(--blue);border-radius:14px;padding:clamp(20px,3vw,30px);box-shadow:0 2px 16px rgba(62,63,63,.04)}
+  .group+.group{margin-top:28px;padding-top:26px;border-top:1.5px dashed var(--blue)}
+  .card h2{
+    font-family:'Noto Serif TC',serif;font-weight:700;font-size:21px;
+    display:flex;align-items:center;gap:11px;margin-bottom:5px;
+  }
+  .card h2 .n{
+    font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
+    width:27px;height:27px;border-radius:50%;background:var(--yellow);color:var(--ink);
+    display:grid;place-items:center;flex:none;
+  }
+  .card .sub{font-size:13.5px;color:var(--gray);margin-bottom:18px;padding-left:38px}
+
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+  .field label .hint{color:var(--gray);font-weight:400;font-size:12px}
+  .inputbox{position:relative;display:flex;align-items:center}
+  .inputbox .unit{position:absolute;left:14px;font-family:'Outfit',sans-serif;color:var(--gray);font-size:15px;pointer-events:none}
+  .inputbox.pct .unit{left:auto;right:15px}
+  input[type=number]{
+    width:100%;font-family:'Outfit',sans-serif;font-size:18px;font-weight:500;
+    padding:12px 14px 12px 32px;border:1.5px solid var(--blue-deep);
+    border-radius:9px;background:var(--blue-tint);color:var(--ink);transition:all .15s;
+  }
+  .inputbox.pct input{padding:12px 38px 12px 14px}
+  input[type=number]:focus{outline:none;border-color:var(--ink);background:var(--white);box-shadow:0 0 0 3px var(--blue)}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .toggle{display:flex;background:var(--blue-tint);border:1.5px solid var(--blue-deep);border-radius:9px;padding:3px;margin-bottom:9px}
+  .toggle button{flex:1;font-family:'Noto Sans TC';font-size:13.5px;font-weight:500;padding:10px 8px;border:none;background:transparent;color:var(--gray);cursor:pointer;border-radius:6px;transition:all .15s}
+  .toggle button.on{background:var(--ink);color:var(--white);font-weight:700}
+  .toggle-note{font-size:12px;color:var(--gray);padding-left:2px;margin-bottom:14px}
+
+  /* 產業預設 */
+  .presets{background:var(--white);border:1.5px solid var(--blue);border-radius:14px;padding:18px clamp(18px,2.5vw,24px);margin-bottom:24px;box-shadow:0 2px 16px rgba(62,63,63,.04)}
+  .presets-head{display:flex;align-items:baseline;gap:9px;margin-bottom:13px;flex-wrap:wrap}
+  .presets-head .t{font-family:'Noto Serif TC',serif;font-weight:700;font-size:16px}
+  .presets-head .d{font-size:12.5px;color:var(--gray)}
+  .preset-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .preset-btns button{
+    flex:1;min-width:130px;text-align:left;font-family:'Noto Sans TC';cursor:pointer;
+    background:var(--blue-tint);border:1.5px solid var(--blue);border-radius:10px;
+    padding:12px 15px;transition:all .15s;color:var(--ink);
+  }
+  .preset-btns button:hover{border-color:var(--ink);background:var(--blue-soft)}
+  .preset-btns button.on{border-color:var(--ink);background:var(--yellow);box-shadow:0 2px 8px rgba(62,63,63,.12)}
+  .preset-btns button .pt{display:block;font-weight:700;font-size:14.5px;margin-bottom:2px}
+  .preset-btns button .pd{display:block;font-size:11.5px;color:var(--gray);line-height:1.45}
+  .preset-btns button.on .pd{color:var(--ink)}
+  .preset-clear{flex:none;min-width:auto !important;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--gray);background:transparent !important;border-style:dashed !important}
+  .preset-clear:hover{color:var(--ink)}
+
+  /* RESULT */
+  .result{position:sticky;top:22px}
+  .verdict{border:1.5px solid var(--blue);border-radius:14px;overflow:hidden;background:var(--white);box-shadow:0 2px 16px rgba(62,63,63,.04)}
+  .verdict-head{padding:24px clamp(20px,3vw,28px) 20px;background:var(--blue-soft);border-bottom:1.5px solid var(--blue)}
+  .verdict-tag{font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);margin-bottom:9px}
+  .bignum{font-family:'Outfit',sans-serif;font-weight:700;font-size:clamp(36px,5.2vw,48px);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+  .bignum .cur{font-size:.5em;font-weight:400;color:var(--gray);margin-right:5px}
+  .verdict-desc{font-size:13.5px;color:var(--gray);margin-top:11px}
+
+  .axis-block{padding:26px clamp(20px,3vw,28px) 22px}
+  .axis-label{font-size:12px;color:var(--gray);margin-bottom:11px;font-family:'Outfit',sans-serif;letter-spacing:.04em}
+  .axis{position:relative;height:32px;border-radius:7px;overflow:hidden;background:var(--loss-soft);border:1.5px solid var(--blue-deep)}
+  .axis-fill{position:absolute;top:0;left:0;height:100%;background:var(--profit-soft);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .axis-be{position:absolute;top:-6px;bottom:-6px;width:2.5px;background:var(--ink);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+  .axis-be::after{content:'損益兩平';position:absolute;top:-21px;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:var(--ink);font-weight:700}
+  .axis-now{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:var(--yellow);border:3px solid var(--white);transform:translate(-50%,-50%);transition:left .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 1px 5px rgba(62,63,63,.3)}
+  .axis-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-top:15px;font-family:'Outfit',sans-serif}
+
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:1.5px;background:var(--blue);border-top:1.5px solid var(--blue)}
+  .metric{background:var(--white);padding:17px clamp(16px,2.5vw,22px)}
+  .metric .k{font-size:11.5px;color:var(--gray);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+  .metric .v{font-family:'Outfit',sans-serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
+  .metric .v.green{color:var(--profit)}
+  .metric .v.red{color:var(--loss)}
+  .metric .v.ink{color:var(--ink)}
+  .metric .vsub{font-size:11px;color:var(--gray);font-family:'Noto Sans TC';font-weight:400;margin-top:2px}
+
+  .insight{margin-top:18px;border-left:4px solid var(--blue-deep);background:var(--white);border:1.5px solid var(--blue);border-left-width:4px;padding:16px 18px;border-radius:0 10px 10px 0;font-size:14px;line-height:1.7}
+  .insight b{color:var(--ink)}
+  .insight.warn{border-color:var(--loss);background:var(--loss-soft)}
+  .insight.good{border-color:var(--profit);background:var(--profit-soft)}
+  #philosophy{border-left-color:var(--yellow);background:#fffdf0;border-color:var(--yellow)}
+
+  .tip{cursor:help;border-bottom:1px dotted var(--gray)}
+  footer{margin-top:44px;padding-top:22px;border-top:1.5px solid var(--blue);font-size:12px;color:var(--gray)}
+  footer b{color:var(--ink)}
+  footer .fbrand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  footer .fbrand img{height:26px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <img src="https://woow99.site-now.app/wp-content/uploads/2026/06/snimgIK6nkl.webp" alt="哇喜行銷 I'm a Marketer">
+    <span class="badge">Break-even Calculator</span>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">給企業主的損益兩平試算</div>
+    <h1>越省，不一定越賺。<br>算出你該<span class="hl">投多少廣告</span>才不虧。</h1>
+    <p>固定成本要付、變動成本跟著營收跑、廣告是創造收入的投資。這個工具幫你回推：至少要做到多少營業額、廣告要打出幾倍回報，才能跨過損益兩平點。</p>
+  </div>
+
+  <div class="presets">
+    <div class="presets-head">
+      <span class="t">先帶入產業參考值</span>
+      <span class="d">不確定數字怎麼填？選一個最接近的產業，開箱即用、再依實際情況微調。</span>
+    </div>
+    <div class="preset-btns" id="presetBtns">
+      <button data-preset="ecom">
+        <span class="pt">🛒 電商／零售</span>
+        <span class="pd">變動成本高（進貨+金物流+平台抽成約 60%），靠廣告衝量，ROAS 需求高</span>
+      </button>
+      <button data-preset="service">
+        <span class="pt">💼 專業服務</span>
+        <span class="pd">毛利高、變動成本低（約 20%），固定成本以人事為主，靠接案量攤提</span>
+      </button>
+      <button data-preset="clear" class="preset-clear">清除，自己填</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <div class="group">
+          <h2><span class="n">1</span>固定成本</h2>
+          <div class="sub">不管賣多少都要付的錢</div>
+          <div class="field">
+            <label>每月固定成本 <span class="hint">房租、薪資、軟體訂閱、設備…</span></label>
+            <div class="inputbox"><span class="unit">$</span><input type="number" id="fc" value="200000" min="0" step="1000"></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2><span class="n">2</span>變動成本</h2>
+          <div class="sub">每做 1 元營業額，要付出的成本比例</div>
+          <div class="field">
+            <label>變動成本率 <span class="hint">商品成本+金流+物流 ÷ 營業額</span></label>
+            <div class="inputbox pct"><span class="unit">%</span><input type="number" id="vc" value="40" min="0" max="99" step="1"></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2><span class="n">3</span>廣告 / 行銷投資</h2>
+          <div class="sub">創造收入的方式。選一種計費邏輯</div>
+          <div class="toggle" id="adToggle">
+            <button data-mode="fixed" class="on">固定預算</button>
+            <button data-mode="pct">營收比例</button>
+          </div>
+          <div class="toggle-note" id="adNote">這個月先投一筆固定金額的廣告</div>
+
+          <div class="field" id="adFixedField">
+            <label>本月廣告預算</label>
+            <div class="inputbox"><span class="unit">$</span><input type="number" id="adFixed" value="100000" min="0" step="1000"></div>
+          </div>
+          <div class="field" id="adPctField" style="display:none">
+            <label>廣告佔營業額比例</label>
+            <div class="inputbox pct"><span class="unit">%</span><input type="number" id="adPct" value="15" min="0" max="80" step="1"></div>
+          </div>
+
+          <div class="field">
+            <label>廣告投報率 <span class="hint">每投 $1 廣告，能帶回多少營業額（ROAS）</span></label>
+            <div class="inputbox"><span class="unit">×</span><input type="number" id="roas" value="4" min="0" step="0.1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight" id="philosophy">
+        💡 把廣告當投資來看：只要每 $1 廣告帶回的營業額，扣掉變動成本後 <b>大於 $1</b>，多投廣告就會放大獲利，而不是燒錢。
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="verdict">
+        <div class="verdict-head">
+          <div class="verdict-tag">損益兩平營業額</div>
+          <div class="bignum"><span class="cur">$</span><span id="beRevenue">—</span></div>
+          <div class="verdict-desc" id="beDesc">至少要做到這個營業額，才不虧錢。</div>
+        </div>
+
+        <div class="axis-block">
+          <div class="axis-label">目前預估營業額 vs 損益兩平</div>
+          <div class="axis">
+            <div class="axis-fill" id="axisFill"></div>
+            <div class="axis-be" id="axisBe"></div>
+            <div class="axis-now" id="axisNow"></div>
+          </div>
+          <div class="axis-foot"><span>$0</span><span id="axisMax">—</span></div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="k">廣告帶回的營業額</div>
+            <div class="v ink" id="adRevenue">—</div>
+            <div class="vsub" id="adRevenueSub">由廣告投報率推算</div>
+          </div>
+          <div class="metric">
+            <div class="k">目前損益</div>
+            <div class="v" id="profit">—</div>
+            <div class="vsub">營收 − 全部成本</div>
+          </div>
+          <div class="metric">
+            <div class="k">損益兩平 ROAS <span class="tip" title="廣告至少要打出這個回報倍數，整體才不虧">ⓘ</span></div>
+            <div class="v ink" id="beRoas">—</div>
+            <div class="vsub">廣告至少要做到的回報</div>
+          </div>
+          <div class="metric">
+            <div class="k">貢獻邊際率</div>
+            <div class="v" id="cm">—</div>
+            <div class="vsub">每 $1 營收可留下補成本</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight" id="advice">—</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="fbrand"><img src="https://woow99.site-now.app/wp-content/uploads/2026/06/snimgIK6nkl.webp" alt="哇喜行銷"></div>
+    <b>怎麼算的：</b>貢獻邊際率 = 1 − 變動成本率。損益兩平營業額 =（固定成本 + 固定廣告預算）÷ 貢獻邊際率。廣告若按營收比例投放，會併入變動成本、壓低貢獻邊際率。本工具為試算參考，實際財務請依帳務為準。
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let adMode = 'fixed';
+
+$('adToggle').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  adMode = btn.dataset.mode;
+  [...$('adToggle').children].forEach(b => b.classList.toggle('on', b===btn));
+  $('adFixedField').style.display = adMode==='fixed' ? '' : 'none';
+  $('adPctField').style.display   = adMode==='pct'   ? '' : 'none';
+  $('adNote').textContent = adMode==='fixed' ? '這個月先投一筆固定金額的廣告' : '廣告隨營業額等比例投放（佔營收的固定 %）';
+  calc();
+});
+
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const fmtShort = n => {
+  if(Math.abs(n) >= 1e8) return (n/1e8).toFixed(2)+'億';
+  if(Math.abs(n) >= 1e4) return (n/1e4).toFixed(1)+'萬';
+  return fmt(n);
+};
+
+function calc(){
+  const fc   = +$('fc').value   || 0;
+  const vcr  = (+$('vc').value  || 0)/100;
+  const roas = +$('roas').value || 0;
+  const adFixed = +$('adFixed').value || 0;
+  const adPct   = (+$('adPct').value || 0)/100;
+
+  let cm, beRevenue, adSpend, currentRevenue;
+
+  if(adMode === 'fixed'){
+    cm = 1 - vcr;
+    adSpend = adFixed;
+    beRevenue = cm > 0 ? (fc + adFixed) / cm : Infinity;
+    currentRevenue = adFixed * roas;
+  } else {
+    cm = 1 - vcr - adPct;
+    beRevenue = cm > 0 ? fc / cm : Infinity;
+    adSpend = isFinite(beRevenue) ? beRevenue * adPct : 0;
+    currentRevenue = adSpend * roas;
+  }
+
+  let totalCost, profit;
+  if(adMode === 'fixed'){
+    totalCost = fc + currentRevenue * vcr + adSpend;
+    profit = currentRevenue - totalCost;
+  } else {
+    totalCost = fc + currentRevenue * vcr + currentRevenue * adPct;
+    profit = currentRevenue - totalCost;
+  }
+
+  let beRoas;
+  if(adMode === 'fixed'){
+    beRoas = (adFixed>0 && cm>0) ? (fc + adFixed) / (adFixed * cm) : Infinity;
+  } else {
+    beRoas = (1 - vcr) > 0 ? 1 / (1 - vcr) : Infinity;
+  }
+
+  $('cm').textContent = (cm*100).toFixed(0) + '%';
+  $('cm').className = 'v ' + (cm>0?'green':'red');
+  $('beRevenue').textContent = isFinite(beRevenue) ? fmt(beRevenue) : '無解';
+  $('beRoas').textContent = isFinite(beRoas) ? beRoas.toFixed(2)+'×' : '無解';
+  $('adRevenue').textContent = '$'+fmtShort(currentRevenue);
+  $('adRevenueSub').textContent = adMode==='fixed' ? '$'+fmtShort(adSpend)+' 廣告 × '+roas+'倍' : '投報 '+roas+'倍推算';
+  $('profit').textContent = (profit>=0?'+$':'−$') + fmtShort(Math.abs(profit));
+  $('profit').className = 'v ' + (profit>=0?'green':'red');
+
+  const axisMax = Math.max(beRevenue, currentRevenue) * 1.3 || 1;
+  const bePos = isFinite(beRevenue) ? Math.min(beRevenue/axisMax*100, 98) : 98;
+  const nowPos = Math.min(currentRevenue/axisMax*100, 100);
+  $('axisBe').style.left = bePos + '%';
+  $('axisNow').style.left = nowPos + '%';
+  $('axisFill').style.width = Math.min(nowPos, bePos) + '%';
+  $('axisFill').style.background = profit>=0 ? 'var(--profit-soft)' : 'var(--loss-soft)';
+  $('axisMax').textContent = '$'+fmtShort(axisMax);
+
+  const adv = $('advice');
+  const gap = currentRevenue - beRevenue;
+  if(!isFinite(beRevenue) || cm<=0){
+    adv.className = 'insight warn';
+    adv.innerHTML = '⚠️ <b>成本結構無法獲利</b>：變動成本率'+(adMode==='pct'?'加上廣告比例':'')+'太高，每做一筆生意都在貼錢。先壓低變動成本，否則做越多虧越多。';
+  } else if(profit >= 0){
+    adv.className = 'insight good';
+    adv.innerHTML = '✅ <b>已跨過損益兩平</b>，目前預估獲利 <b>$'+fmtShort(profit)+'</b>。廣告投報 '+roas+'倍高於損益兩平門檻 '+beRoas.toFixed(2)+'倍 —— 在這個效率下，<b>加碼廣告會放大獲利</b>，不是花錢。';
+  } else {
+    adv.className = 'insight warn';
+    adv.innerHTML = '差一步：還需要再做 <b>$'+fmtShort(Math.abs(gap))+'</b> 營業額才打平。兩條路 —— 把廣告投報從 '+roas+'倍 提升到 <b>'+beRoas.toFixed(2)+'倍以上</b>，或在同樣效率下投入更多廣告衝營收。<b>關鍵是效率，不是省錢。</b>';
+  }
+  $('beDesc').textContent = adMode==='fixed' ? '含 $'+fmtShort(adSpend)+' 廣告在內，要做到這個營業額才不虧。' : '廣告隨營收等比投放下的損益兩平點。';
+}
+
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', () => {
+  // 手動修改後，取消產業按鈕高亮（避免顯示與實際不符）
+  [...$('presetBtns').children].forEach(b => b.classList.remove('on'));
+  calc();
+}));
+
+// 產業預設值（依台灣電商與專業服務業常見成本結構整理，為參考基準非絕對值）
+const PRESETS = {
+  ecom:    { fc:250000, vc:55, adMode:'fixed', adFixed:120000, adPct:18, roas:7 },
+  service: { fc:400000, vc:20, adMode:'fixed', adFixed:120000, adPct:10, roas:6 }
+};
+
+function applyPreset(key){
+  const p = PRESETS[key];
+  if(!p) return;
+  $('fc').value = p.fc;
+  $('vc').value = p.vc;
+  $('adFixed').value = p.adFixed;
+  $('adPct').value = p.adPct;
+  $('roas').value = p.roas;
+  // 同步廣告計費模式
+  adMode = p.adMode;
+  [...$('adToggle').children].forEach(b => b.classList.toggle('on', b.dataset.mode===adMode));
+  $('adFixedField').style.display = adMode==='fixed' ? '' : 'none';
+  $('adPctField').style.display   = adMode==='pct'   ? '' : 'none';
+  $('adNote').textContent = adMode==='fixed' ? '這個月先投一筆固定金額的廣告' : '廣告隨營業額等比例投放（佔營收的固定 %）';
+  calc();
+}
+
+$('presetBtns').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const key = btn.dataset.preset;
+  // 高亮狀態
+  [...$('presetBtns').children].forEach(b => b.classList.remove('on'));
+  if(key !== 'clear'){
+    btn.classList.add('on');
+    applyPreset(key);
+  } else {
+    // 清除：歸零讓使用者自己填
+    ['fc','vc','adFixed','adPct','roas'].forEach(id => $(id).value = '');
+    calc();
+  }
+});
+
+calc();
+</script>
+</body>
+</html>
