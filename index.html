@@ -52,7 +52,7 @@
     font-size:clamp(34px,5.5vw,60px);line-height:1.18;letter-spacing:.01em;margin-bottom:20px;
   }
   .hero h1 .hl{background:linear-gradient(transparent 62%,var(--yellow) 62%);padding:0 4px}
-  .hero p{font-family:'Noto Sans TC';font-size:clamp(15px,1.7vw,18px);color:var(--gray);max-width:640px}
+  .hero p{font-family:'Noto Sans TC';font-size:clamp(15px,1.7vw,18px);color:var(--gray)}
 
   .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:start}
   @media(max-width:900px){.layout{grid-template-columns:1fr;gap:24px}}
@@ -161,8 +161,8 @@
 
   <div class="hero">
     <div class="eyebrow">給企業主的損益兩平試算</div>
-    <h1>越省，不一定越賺。<br>算出你該<span class="hl">投多少廣告</span>才不虧。</h1>
-    <p>固定成本要付、變動成本跟著營收跑、廣告是創造收入的投資。這個工具幫你回推：至少要做到多少營業額、廣告要打出幾倍回報，才能跨過損益兩平點。</p>
+    <h1>省，不一定賺<br>算出你該<span class="hl">投多少廣告</span>才不虧</h1>
+    <p>固定成本要付、變動成本跟著營收跑、廣告可以快速放大營業額，來平攤固定成本。這個工具幫你回推：至少要做到多少營業額、廣告預算要抓多少，才能跨過損益兩平點。</p>
   </div>
 
   <div class="presets">
@@ -191,7 +191,7 @@
           <div class="sub">不管賣多少都要付的錢</div>
           <div class="field">
             <label>每月固定成本 <span class="hint">房租、薪資、軟體訂閱、設備…</span></label>
-            <div class="inputbox"><span class="unit">$</span><input type="number" id="fc" value="200000" min="0" step="1000"></div>
+            <div class="inputbox"><span class="unit">$</span><input type="number" id="fc" value="100000" min="0" step="1000"></div>
           </div>
         </div>
 
@@ -200,7 +200,7 @@
           <div class="sub">每做 1 元營業額，要付出的成本比例</div>
           <div class="field">
             <label>變動成本率 <span class="hint">商品成本+金流+物流 ÷ 營業額</span></label>
-            <div class="inputbox pct"><span class="unit">%</span><input type="number" id="vc" value="40" min="0" max="99" step="1"></div>
+            <div class="inputbox pct"><span class="unit">%</span><input type="number" id="vc" value="25" min="0" max="99" step="1"></div>
           </div>
         </div>
 
@@ -224,7 +224,7 @@
 
           <div class="field">
             <label>廣告投報率 <span class="hint">每投 $1 廣告，能帶回多少營業額（ROAS）</span></label>
-            <div class="inputbox"><span class="unit">×</span><input type="number" id="roas" value="4" min="0" step="0.1"></div>
+            <div class="inputbox"><span class="unit">×</span><input type="number" id="roas" value="3" min="0" step="0.1"></div>
           </div>
         </div>
       </div>
@@ -386,8 +386,8 @@ document.querySelectorAll('input').forEach(i => i.addEventListener('input', () =
 
 // 產業預設值（依台灣電商與專業服務業常見成本結構整理，為參考基準非絕對值）
 const PRESETS = {
-  ecom:    { fc:250000, vc:55, adMode:'fixed', adFixed:120000, adPct:18, roas:7 },
-  service: { fc:400000, vc:20, adMode:'fixed', adFixed:120000, adPct:10, roas:6 }
+  ecom:    { fc:250000, vc:35, adMode:'fixed', adFixed:300000, adPct:18, roas:3 },
+  service: { fc:100000, vc:15, adMode:'fixed', adFixed:120000, adPct:10, roas:3 }
 };
 
 function applyPreset(key){
